@@ -4,8 +4,10 @@ import { appNames, git, repoUrl, siteUrl } from "./apps.js";
 const MERGE_BRANCH = "refs/heads/agent/integration";
 
 // version.json is part of the published site: which commit of each app is online, and which commit failed its checks.
+// GitHub Pages keeps each reply for 10 minutes, one copy per encoding. Asking for the uncompressed copy leaves the
+// compressed one, which browsers get, out of it.
 export async function readOnlineVersion() {
-    const response = await fetch(`${siteUrl}version.json?time=${Date.now()}`);
+    const response = await fetch(`${siteUrl}version.json`, { headers: { "Accept-Encoding": "identity" } });
     if (response.status === 404) {
         return null;
     }

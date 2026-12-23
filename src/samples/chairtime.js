@@ -43,10 +43,18 @@ export default async function addSamples({ send, day }) {
     const paid = await book(tom, daniel, beard, -1, "10:30");
     await send("POST", `/bookings/${paid.id}/payment`, { method: "card", tipCents: 300 });
     await book(asha, priya, colour, 0, "11:00");
-    await book(tom, daniel, haircut, 0, "10:00");
+    const paidToday = await book(tom, daniel, haircut, 0, "10:00");
+    await send("POST", `/bookings/${paidToday.id}/payment`, { method: "cash", tipCents: 500 });
     await book(lina, maya, blowDry, 0, "09:30");
     const cancelled = await book(marcus, maya, haircut, 0, "14:00");
     await send("POST", `/bookings/${cancelled.id}/cancel`);
     await book(marcus, daniel, haircut, 1, "12:00");
     await book(lina, maya, haircut, 1, "15:15");
+
+    for (const [name, phone, wants, offset] of [
+        ["Nora Lind", "555 0150", "Full colour on a weekday morning", -2],
+        ["Omar Said", "555 0151", "Haircut with Daniel, any evening", -1],
+    ]) {
+        await send("POST", "/waiting-list", { name, phone, wants, askedOn: day(offset) });
+    }
 }

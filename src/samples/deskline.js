@@ -38,4 +38,21 @@ export default async function addSamples({ send, day }) {
             await send("PUT", `/tickets/${ticket.id}/assignment`, { agentId: agents[index % agents.length].id });
         }
     }
+
+    for (const [title, text] of [
+        ["Ask for a screenshot", "Thanks for writing in. Could you send a screenshot of what you see?"],
+        ["Refund on its way", "Your refund is on its way and should arrive within 5 working days."],
+    ]) {
+        await send("POST", "/saved-replies", { title, text });
+    }
+
+    for (const [title, body] of [
+        ["Reset your password", "Choose Forgot password on the sign-in page and follow the link in the email."],
+        ["Export your data", "Open Reports, choose the dates and press Export. The file opens in any spreadsheet app."],
+    ]) {
+        const article = await send("POST", "/articles", { title, body });
+        await send("PATCH", `/articles/${article.id}`, { status: "published" });
+    }
+
+    await send("POST", "/incidents", { title: "Photo uploads fail", impact: "major", startedOn: day(-2), startedAt: "08:40" });
 }

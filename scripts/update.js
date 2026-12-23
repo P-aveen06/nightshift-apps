@@ -1,6 +1,6 @@
 // Builds the whole site from the newest merges. An app whose newest merge fails its checks stays at the version that is
 // online now. When that isn't possible either, this stops with an error, nothing is published and the site stays as it is.
-import { cpSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { appNames, siteDir } from "./apps.js";
 import { buildApp } from "./build-app.js";
 import { fetchApp } from "./fetch-app.js";
@@ -41,4 +41,7 @@ for (const name of appNames) {
     apps[name] = await prepareNewestThatWorks(name);
 }
 cpSync(new URL("../pages", import.meta.url), siteDir, { recursive: true });
-writeFileSync(`${siteDir}/version.json`, JSON.stringify({ builtAt, siteCommit: readSiteCommit(), apps }, null, 4));
+const version = JSON.stringify({ builtAt, siteCommit: readSiteCommit(), apps }, null, 4);
+writeFileSync(`${siteDir}/version.json`, version);
+const landingPage = readFileSync(`${siteDir}/index.html`, "utf8");
+writeFileSync(`${siteDir}/index.html`, landingPage.replace("VERSION_JSON", () => version.replaceAll("<", String.raw`\u003c`)));

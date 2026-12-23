@@ -89,10 +89,18 @@ export async function startBrowserServer({ appName, createApp, modules, builtAt 
         });
     }
 
+    // Some app pages also remember things in localStorage, under keys such as "deskline.article-ids".
+    async function reset() {
+        await navigator.locks.request(lockName, () => store.clear());
+        for (const key of Object.keys(localStorage).filter((name) => name.startsWith(`${appName}.`))) {
+            localStorage.removeItem(key);
+        }
+    }
+
     await navigator.locks.request(lockName, loadNewestCopy);
     return {
         handle,
-        reset: () => navigator.locks.request(lockName, () => store.clear()),
+        reset,
         hasData: current?.hasData ?? false,
         lostData: current?.lostData ?? false,
     };

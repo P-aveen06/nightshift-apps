@@ -57,4 +57,16 @@ export default async function addSamples({ send, day }) {
             await send("POST", `/customers/${customer.id}/notes`, { date: day(-3), text: note });
         }
     }
+
+    await send("POST", "/discounts", { code: "WELCOME10", kind: "percent", value: 10 });
+    await send("POST", "/discounts", { code: "SAVE5", kind: "amount", value: 500, startsOn: day(-7), endsOn: day(21) });
+
+    for (const [offset, category, amountCents, note] of [
+        [-20, "rent", 120000, "Shop rent"],
+        [-6, "supplies", 4350, "Paper bags and labels"],
+        [-3, "marketing", 8000, "Flyers"],
+        [0, "wages", 64000, "Weekend help"],
+    ]) {
+        await send("POST", "/expenses", { spentOn: day(offset), category, amountCents, note });
+    }
 }

@@ -11,11 +11,8 @@ function mergeText(app) {
     return parts;
 }
 
-const response = await fetch(`./version.json?time=${Date.now()}`, { cache: "no-store" });
-if (response.ok) {
-    const { builtAt, apps } = await response.json();
-    for (const element of document.querySelectorAll("[data-app]")) {
-        element.append(...mergeText(apps[element.dataset.app]));
-    }
-    document.querySelector("#updated").textContent = `Site updated ${dateTime.format(new Date(builtAt))}.`;
+const { builtAt, apps } = JSON.parse(document.querySelector("#version").textContent);
+for (const element of document.querySelectorAll("[data-app]")) {
+    element.append(...mergeText(apps[element.dataset.app]));
 }
+document.querySelector("#updated").textContent = `Site updated ${dateTime.format(new Date(builtAt))}.`;
