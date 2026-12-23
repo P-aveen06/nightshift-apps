@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Page not found</title>
+        <script>
+            // GitHub Pages shows this file for addresses like /nightshift-apps/shelfwise/products/1.
+            // Send those to the app, which then opens the right page.
+            const [, site, app, ...rest] = location.pathname.split("/");
+            if (["shelfwise", "chairtime", "deskline"].includes(app) && rest[0] !== "assets") {
+                const route = `/${rest.join("/")}${location.search}${location.hash}`;
+                location.replace(`/${site}/${app}/?route=${encodeURIComponent(route)}`);
+            }
+        </script>
+    </head>
+    <body>
+        <h1>Page not found</h1>
+        <p><a href="/nightshift-apps/">See the three apps</a></p>
+    </body>
+</html>

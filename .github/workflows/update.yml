@@ -1,0 +1,52 @@
+name: Update the online apps
+
+# Started by "Watch for merges", or by hand with the Run workflow button.
+on:
+    workflow_dispatch:
+
+concurrency:
+    group: update
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        outputs:
+            needed: ${{ steps.check.outputs.needed }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+            - name: Look for new merges
+              id: check
+              run: node scripts/check.js >> "$GITHUB_OUTPUT"
+            - if: steps.check.outputs.needed == 'true'
+              run: npm ci --ignore-scripts
+            - name: Test and build the apps
+              if: steps.check.outputs.needed == 'true'
+              run: npm run update
+            - if: steps.check.outputs.needed == 'true'
+              uses: actions/upload-pages-artifact@v5
+              with:
+                  path: site
+
+    deploy:
+        needs: build
+        if: needs.build.outputs.needed == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v5

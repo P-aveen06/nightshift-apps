@@ -1,0 +1,41 @@
+name: Watch for merges
+
+# Each run waits on the wait timer of the "every-5-minutes" environment, starts "Update the online apps", and then
+# starts the next watch run. GitHub's own schedule can be hours late, so it is only here to restart the watch if it stops.
+# To stop watching, disable this workflow on the Actions page.
+on:
+    workflow_dispatch:
+    schedule:
+        - cron: "17 * * * *"
+
+concurrency:
+    group: watch
+
+permissions:
+    actions: write
+
+jobs:
+    watch:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        environment:
+            name: every-5-minutes
+            deployment: false
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+        steps:
+            - name: Check that the wait timer is on
+              id: timer
+              run: |
+                  started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+                  waited=$(( $(date +%s) - $(date -d "$started" +%s) ))
+                  if [ "$waited" -lt 120 ]; then
+                      echo "::error::Set the wait timer of the every-5-minutes environment to 5 minutes, then run this again."
+                      exit 1
+                  fi
+            - name: Start an update
+              run: gh workflow run update.yml --ref "$GITHUB_REF_NAME"
+            - name: Start the next watch
+              if: ${{ !cancelled() && steps.timer.outcome == 'success' }}
+              run: gh workflow run watch.yml --ref "$GITHUB_REF_NAME"

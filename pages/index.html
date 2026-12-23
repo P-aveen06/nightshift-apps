@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Nightshift apps</title>
+        <link rel="stylesheet" href="./pages.css" />
+        <script type="module" src="./pages.js"></script>
+    </head>
+    <body>
+        <main>
+            <h1>Nightshift apps</h1>
+            <p>Three small business apps that a team of AI agents is building, one card at a time. This site follows the newest merge of each app.</p>
+            <ul>
+                <li>
+                    <a href="./shelfwise/">Shelfwise</a>
+                    <p>Stock, suppliers and orders for a small shop.</p>
+                    <p class="merge" data-app="shelfwise"></p>
+                </li>
+                <li>
+                    <a href="./chairtime/">Chairtime</a>
+                    <p>Appointments for a salon or clinic.</p>
+                    <p class="merge" data-app="chairtime"></p>
+                </li>
+                <li>
+                    <a href="./deskline/">Deskline</a>
+                    <p>Support tickets for a small team.</p>
+                    <p class="merge" data-app="deskline"></p>
+                </li>
+            </ul>
+            <p id="updated"></p>
+            <h2>How this demo differs from the real apps</h2>
+            <p>
+                The real apps have an Express server with a SQLite database. GitHub Pages can't run a server, so here each
+                app's own server code runs inside your browser with a browser build of SQLite. What you enter is saved
+                only in this browser: other people don't see it, and clearing your browser data removes it. Updates keep your data unless an app's tables change too much.
+            </p>
+        </main>
+    </body>
+</html>
